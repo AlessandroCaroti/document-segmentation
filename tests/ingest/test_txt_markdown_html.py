@@ -73,6 +73,27 @@ def test_html_ingestion_does_not_duplicate_nested_blocks_through_wrapper(
 
 
 @pytest.mark.parametrize(
+    ("html", "expected_text"),
+    [
+        ("<p>Alpha <strong>Beta</strong> Gamma</p>", "Alpha Beta Gamma"),
+        ("<li>Alpha <span>Beta</span> Gamma</li>", "Alpha Beta Gamma"),
+    ],
+)
+def test_html_ingestion_preserves_inline_markup_within_block_containers(
+    tmp_path: Path,
+    html: str,
+    expected_text: str,
+) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text(html, encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == [expected_text]
+    assert [block.kind for block in document.blocks] == ["paragraph"]
+
+
+@pytest.mark.parametrize(
     ("html", "expected_texts"),
     [
         ("<li>Alpha<ul><li>Beta</li></ul></li>", ["Alpha", "Beta"]),

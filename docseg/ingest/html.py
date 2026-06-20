@@ -12,6 +12,14 @@ _BLOCK_TAGS = {"p", "li", "td", "th", "caption"}
 _HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 
+def _has_structural_descendant(element: Tag) -> bool:
+    return element.find(
+        lambda tag: isinstance(tag, Tag)
+        and tag.name is not None
+        and tag.name.lower() in _BLOCK_TAGS.union(_HEADING_TAGS)
+    ) is not None
+
+
 def _collect_blocks(
     parent: object,
     heading_stack: list[str],
@@ -54,20 +62,25 @@ def _collect_element(
             if not isinstance(child, Tag):
                 continue
 
-            if pending_text:
-                text = normalize_text("".join(pending_text))
-                if text:
-                    raw_blocks.append(
-                        {
-                            "text": text,
-                            "kind": "paragraph",
-                            "refs": {},
-                            "heading_path": list(heading_stack),
-                        }
-                    )
-                pending_text.clear()
+            child_name = child.name.lower()
+            if child_name in _BLOCK_TAGS or child_name in _HEADING_TAGS or _has_structural_descendant(child):
+                if pending_text:
+                    text = normalize_text("".join(pending_text))
+                    if text:
+                        raw_blocks.append(
+                            {
+                                "text": text,
+                                "kind": "paragraph",
+                                "refs": {},
+                                "heading_path": list(heading_stack),
+                            }
+                        )
+                    pending_text.clear()
 
-            _collect_element(child, heading_stack, raw_blocks)
+                _collect_element(child, heading_stack, raw_blocks)
+                continue
+
+            pending_text.append(child.get_text(" "))
 
         if pending_text:
             text = normalize_text("".join(pending_text))
