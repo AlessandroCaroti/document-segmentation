@@ -46,3 +46,35 @@ def test_build_document_from_blocks_assigns_sentence_ids() -> None:
     assert len(document.sentences) == 3
     assert document.blocks[1].sentence_ids == [1, 2]
     assert document.sentences[2].block_id == 1
+
+
+def test_build_document_from_blocks_warns_when_text_is_only_whitespace() -> None:
+    document = build_document_from_blocks(
+        path="sample.txt",
+        format_name="txt",
+        raw_blocks=[
+            {
+                "text": "   \n\t  ",
+                "kind": "paragraph",
+            }
+        ],
+    )
+
+    assert document.blocks[0].text == ""
+    assert document.sentences == []
+    assert document.warning == "No extractable text blocks found."
+
+
+def test_build_document_from_blocks_copies_metadata() -> None:
+    metadata = {"source": "scanner"}
+
+    document = build_document_from_blocks(
+        path="sample.txt",
+        format_name="txt",
+        raw_blocks=[{"text": "Alpha.", "kind": "paragraph"}],
+        metadata=metadata,
+    )
+
+    metadata["source"] = "mutated"
+
+    assert document.metadata == {"source": "scanner"}

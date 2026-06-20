@@ -63,12 +63,12 @@ def build_document_from_blocks(
             )
         )
 
-    warning = None if blocks else "No extractable text blocks found."
+    warning = None if sentences else "No extractable text blocks found."
     return Document(
         path=path,
         format=format_name,
         blocks=blocks,
         sentences=sentences,
-        metadata=metadata or {},
+        metadata=dict(metadata or {}),
         warning=warning,
     )
