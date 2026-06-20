@@ -10,6 +10,7 @@ from docseg.schema import Document
 
 _BLOCK_TAGS = {"p", "li", "td", "th", "caption"}
 _HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+_SKIP_TAGS = {"head", "script", "style", "noscript", "template"}
 
 
 def _has_structural_descendant(element: Tag) -> bool:
@@ -36,6 +37,9 @@ def _collect_children(
             continue
 
         name = element.name.lower()
+        if name in _SKIP_TAGS:
+            continue
+
         if name in _HEADING_TAGS:
             if pending_text:
                 text = normalize_text("".join(pending_text))
@@ -103,7 +107,8 @@ def ingest(path: str | Path) -> Document:
     soup = BeautifulSoup(source.read_text(encoding="utf-8"), "html.parser")
     heading_stack: list[str] = []
     raw_blocks: list[dict[str, object]] = []
+    root = soup.body or soup.html or soup
 
-    _collect_children(soup, heading_stack, raw_blocks)
+    _collect_children(root, heading_stack, raw_blocks)
 
     return build_document_from_blocks(str(source), "html", raw_blocks)

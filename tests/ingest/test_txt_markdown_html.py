@@ -99,6 +99,33 @@ def test_html_ingestion_preserves_plain_text_inside_generic_containers(
     assert [block.kind for block in document.blocks] == ["paragraph"]
 
 
+def test_html_ingestion_ignores_head_metadata(tmp_path: Path) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text(
+        "<html><head><title>Doc title</title></head>"
+        "<body><h1>Chapter</h1><p>Body text.</p></body></html>",
+        encoding="utf-8",
+    )
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == ["Chapter", "Body text."]
+    assert [block.kind for block in document.blocks] == ["heading", "paragraph"]
+
+
+def test_html_ingestion_ignores_non_visible_body_tags(tmp_path: Path) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text(
+        "<html><body><script>var x = 1;</script><p>Body text.</p></body></html>",
+        encoding="utf-8",
+    )
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == ["Body text."]
+    assert [block.kind for block in document.blocks] == ["paragraph"]
+
+
 @pytest.mark.parametrize(
     ("html", "expected_text"),
     [
