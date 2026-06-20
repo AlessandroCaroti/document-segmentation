@@ -46,4 +46,4 @@ def dispatch(path: str | Path, format_override: str | None = None) -> Document:
     except Exception as exc:
         raise IngestionError(source, exc) from exc
 
-    raise ValueError(f"Unsupported format: {format_name}")
+    raise IngestionError(source, ValueError(f"Unsupported format: {format_name}"))
