@@ -24,6 +24,17 @@ def test_markdown_ingestion_preserves_heading_path(tmp_path: Path) -> None:
     assert document.blocks[3].heading_path == ["Chapter", "Detail"]
 
 
+def test_markdown_ingestion_requires_space_after_hashes(tmp_path: Path) -> None:
+    path = tmp_path / "sample.md"
+    path.write_text("# Chapter\n\n#not a heading", encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert [block.kind for block in document.blocks] == ["heading", "paragraph"]
+    assert document.blocks[1].text == "#not a heading"
+    assert document.blocks[1].heading_path == ["Chapter"]
+
+
 def test_html_ingestion_preserves_heading_path(tmp_path: Path) -> None:
     path = tmp_path / "sample.html"
     path.write_text(
@@ -36,3 +47,13 @@ def test_html_ingestion_preserves_heading_path(tmp_path: Path) -> None:
     assert document.blocks[0].kind == "heading"
     assert document.blocks[1].heading_path == ["Chapter"]
     assert document.blocks[3].heading_path == ["Chapter", "Detail"]
+
+
+def test_html_ingestion_does_not_duplicate_nested_blocks(tmp_path: Path) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text("<ul><li><p>Alpha</p></li></ul>", encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == ["Alpha"]
+    assert [block.kind for block in document.blocks] == ["paragraph"]

@@ -4,35 +4,19 @@ from pathlib import Path
 
 from docseg.ingest.common import build_document_from_blocks
 from docseg.schema import Document
+from markdown_it import MarkdownIt
 
 
 def ingest(path: str | Path) -> Document:
     source = Path(path)
+    tokens = MarkdownIt("commonmark").parse(source.read_text(encoding="utf-8"))
     heading_stack: list[str] = []
     raw_blocks: list[dict[str, object]] = []
-    paragraph_lines: list[str] = []
 
-    def flush_paragraph() -> None:
-        if paragraph_lines:
-            raw_blocks.append(
-                {
-                    "text": " ".join(paragraph_lines),
-                    "kind": "paragraph",
-                    "refs": {},
-                    "heading_path": list(heading_stack),
-                }
-            )
-            paragraph_lines.clear()
-
-    for line in source.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped:
-            flush_paragraph()
-            continue
-        if stripped.startswith("#"):
-            flush_paragraph()
-            level = len(stripped) - len(stripped.lstrip("#"))
-            title = stripped[level:].strip()
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open":
+            level = int(token.tag[1])
+            title = tokens[index + 1].content
             heading_stack = heading_stack[: level - 1]
             heading_stack.append(title)
             raw_blocks.append(
@@ -45,7 +29,14 @@ def ingest(path: str | Path) -> Document:
                 }
             )
             continue
-        paragraph_lines.append(stripped)
+        if token.type == "paragraph_open":
+            raw_blocks.append(
+                {
+                    "text": tokens[index + 1].content,
+                    "kind": "paragraph",
+                    "refs": {},
+                    "heading_path": list(heading_stack),
+                }
+            )
 
-    flush_paragraph()
     return build_document_from_blocks(str(source), "md", raw_blocks)
