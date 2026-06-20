@@ -1,7 +1,8 @@
 from pathlib import Path
 
-from docseg.ingest import dispatch
+import pytest
 
+from docseg.ingest import dispatch
 
 def test_txt_ingestion_groups_blank_line_paragraphs(tmp_path: Path) -> None:
     path = tmp_path / "sample.txt"
@@ -69,3 +70,23 @@ def test_html_ingestion_does_not_duplicate_nested_blocks_through_wrapper(
 
     assert [block.text for block in document.blocks] == ["Alpha"]
     assert [block.kind for block in document.blocks] == ["paragraph"]
+
+
+@pytest.mark.parametrize(
+    ("html", "expected_texts"),
+    [
+        ("<li>Alpha<ul><li>Beta</li></ul></li>", ["Alpha", "Beta"]),
+        ("<td>Alpha<p>Beta</p></td>", ["Alpha", "Beta"]),
+    ],
+)
+def test_html_ingestion_preserves_parent_direct_text_in_mixed_content_blocks(
+    tmp_path: Path,
+    html: str,
+    expected_texts: list[str],
+) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text(html, encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == expected_texts
