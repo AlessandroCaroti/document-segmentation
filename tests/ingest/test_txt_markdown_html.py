@@ -57,3 +57,15 @@ def test_html_ingestion_does_not_duplicate_nested_blocks(tmp_path: Path) -> None
 
     assert [block.text for block in document.blocks] == ["Alpha"]
     assert [block.kind for block in document.blocks] == ["paragraph"]
+
+
+def test_html_ingestion_does_not_duplicate_nested_blocks_through_wrapper(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text("<ul><li><div><p>Alpha</p></div></li></ul>", encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == ["Alpha"]
+    assert [block.kind for block in document.blocks] == ["paragraph"]

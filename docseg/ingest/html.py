@@ -13,7 +13,7 @@ _TARGET_TAGS = [*_HEADING_TAGS, *_BLOCK_TAGS]
 
 
 def _has_nested_target_blocks(element: object) -> bool:
-    return bool(element.find_all(_TARGET_TAGS, recursive=False))
+    return bool(element.find_all(_TARGET_TAGS, recursive=True))
 
 
 def _collect_blocks(
