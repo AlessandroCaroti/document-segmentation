@@ -72,6 +72,33 @@ def test_html_ingestion_does_not_duplicate_nested_blocks_through_wrapper(
     assert [block.kind for block in document.blocks] == ["paragraph"]
 
 
+def test_html_ingestion_preserves_wrapper_direct_text_around_nested_blocks(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text(
+        "<li><span>Alpha<ul><li>Beta</li></ul>Gamma</span></li>",
+        encoding="utf-8",
+    )
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == ["Alpha", "Beta", "Gamma"]
+    assert [block.kind for block in document.blocks] == ["paragraph", "paragraph", "paragraph"]
+
+
+def test_html_ingestion_preserves_plain_text_inside_generic_containers(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text("<div>Alpha</div>", encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == ["Alpha"]
+    assert [block.kind for block in document.blocks] == ["paragraph"]
+
+
 @pytest.mark.parametrize(
     ("html", "expected_text"),
     [

@@ -20,82 +20,82 @@ def _has_structural_descendant(element: Tag) -> bool:
     ) is not None
 
 
-def _collect_blocks(
+def _collect_children(
     parent: object,
     heading_stack: list[str],
     raw_blocks: list[dict[str, object]],
 ) -> None:
-    for element in parent.find_all(True, recursive=False):
-        _collect_element(element, heading_stack, raw_blocks)
+    pending_text: list[str] = []
 
+    for element in parent.children:
+        if isinstance(element, NavigableString):
+            pending_text.append(str(element))
+            continue
 
-def _collect_element(
-    element: Tag,
-    heading_stack: list[str],
-    raw_blocks: list[dict[str, object]],
-) -> None:
-    name = element.name.lower()
-    if name in _HEADING_TAGS:
-        text = normalize_text(element.get_text(" "))
-        if text:
-            level = int(name[1])
-            heading_stack[:] = heading_stack[: level - 1]
-            heading_stack.append(text)
-            raw_blocks.append(
-                {
-                    "text": text,
-                    "kind": "heading",
-                    "refs": {},
-                    "heading_path": list(heading_stack),
-                    "structural": {"heading_level": level},
-                }
-            )
-        return
+        if not isinstance(element, Tag):
+            continue
 
-    if name in _BLOCK_TAGS:
-        pending_text: list[str] = []
-        for child in element.children:
-            if isinstance(child, NavigableString):
-                pending_text.append(str(child))
-                continue
+        name = element.name.lower()
+        if name in _HEADING_TAGS:
+            if pending_text:
+                text = normalize_text("".join(pending_text))
+                if text:
+                    raw_blocks.append(
+                        {
+                            "text": text,
+                            "kind": "paragraph",
+                            "refs": {},
+                            "heading_path": list(heading_stack),
+                        }
+                    )
+                pending_text.clear()
 
-            if not isinstance(child, Tag):
-                continue
-
-            child_name = child.name.lower()
-            if child_name in _BLOCK_TAGS or child_name in _HEADING_TAGS or _has_structural_descendant(child):
-                if pending_text:
-                    text = normalize_text("".join(pending_text))
-                    if text:
-                        raw_blocks.append(
-                            {
-                                "text": text,
-                                "kind": "paragraph",
-                                "refs": {},
-                                "heading_path": list(heading_stack),
-                            }
-                        )
-                    pending_text.clear()
-
-                _collect_element(child, heading_stack, raw_blocks)
-                continue
-
-            pending_text.append(child.get_text(" "))
-
-        if pending_text:
-            text = normalize_text("".join(pending_text))
+            text = normalize_text(element.get_text(" "))
             if text:
+                level = int(name[1])
+                heading_stack[:] = heading_stack[: level - 1]
+                heading_stack.append(text)
                 raw_blocks.append(
                     {
                         "text": text,
-                        "kind": "paragraph",
+                        "kind": "heading",
                         "refs": {},
                         "heading_path": list(heading_stack),
+                        "structural": {"heading_level": level},
                     }
                 )
-        return
+            continue
 
-    _collect_blocks(element, heading_stack, raw_blocks)
+        if name in _BLOCK_TAGS or _has_structural_descendant(element):
+            if pending_text:
+                text = normalize_text("".join(pending_text))
+                if text:
+                    raw_blocks.append(
+                        {
+                            "text": text,
+                            "kind": "paragraph",
+                            "refs": {},
+                            "heading_path": list(heading_stack),
+                        }
+                    )
+                pending_text.clear()
+
+            _collect_children(element, heading_stack, raw_blocks)
+            continue
+
+        pending_text.append(element.get_text(" "))
+
+    if pending_text:
+        text = normalize_text("".join(pending_text))
+        if text:
+            raw_blocks.append(
+                {
+                    "text": text,
+                    "kind": "paragraph",
+                    "refs": {},
+                    "heading_path": list(heading_stack),
+                }
+            )
 
 
 def ingest(path: str | Path) -> Document:
@@ -104,6 +104,6 @@ def ingest(path: str | Path) -> Document:
     heading_stack: list[str] = []
     raw_blocks: list[dict[str, object]] = []
 
-    _collect_blocks(soup, heading_stack, raw_blocks)
+    _collect_children(soup, heading_stack, raw_blocks)
 
     return build_document_from_blocks(str(source), "html", raw_blocks)
