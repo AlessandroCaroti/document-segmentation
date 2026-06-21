@@ -147,15 +147,10 @@ python -c "import docseg; print(docseg.__version__)"
 
 Expected: command exits `0` and prints `0.1.0`.
 
-- [x] **Step 4: Commit scaffold when Git is available**
+- [x] **Step 4: Commit scaffold**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add pyproject.toml docseg
@@ -371,15 +366,10 @@ python -m pytest tests/test_schema.py -v
 
 Expected: PASS.
 
-- [x] **Step 5: Commit schema when Git is available**
+- [x] **Step 5: Commit schema**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/schema.py tests/test_schema.py
@@ -548,15 +538,10 @@ python -m pytest tests/ingest/test_common.py -v
 
 Expected: PASS.
 
-- [x] **Step 5: Commit ingestion helpers when Git is available**
+- [x] **Step 5: Commit ingestion helpers**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/ingest/common.py tests/ingest/test_common.py
@@ -828,15 +813,10 @@ python -m pytest tests/ingest/test_txt_markdown_html.py -v
 
 Expected: PASS.
 
-- [x] **Step 8: Commit lightweight ingestion when Git is available**
+- [x] **Step 8: Commit lightweight ingestion**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/ingest tests/ingest/test_txt_markdown_html.py
@@ -1067,15 +1047,10 @@ python -m pytest tests/ingest/test_office_pdf_ingestion.py -v
 
 Expected: PASS.
 
-- [x] **Step 7: Commit rich ingestion when Git is available**
+- [x] **Step 7: Commit rich ingestion**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/ingest/pdf.py docseg/ingest/docx.py docseg/ingest/pptx.py tests/ingest/test_office_pdf_ingestion.py
@@ -1276,15 +1251,10 @@ python -m pytest tests/segment/test_embed.py -v
 
 Expected: PASS.
 
-- [x] **Step 6: Commit embedding abstraction when Git is available**
+- [x] **Step 6: Commit embedding abstraction**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/segment/config.py docseg/segment/embed.py tests/segment/test_embed.py
@@ -1543,15 +1513,10 @@ python -m pytest tests/segment/test_features.py -v
 
 Expected: PASS.
 
-- [x] **Step 5: Commit feature extraction when Git is available**
+- [x] **Step 5: Commit feature extraction**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/segment/features.py tests/segment/test_features.py
@@ -1735,15 +1700,10 @@ python -m pytest tests/segment/test_hierarchy.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit hierarchy implementation when Git is available**
+- [ ] **Step 5: Commit hierarchy implementation**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/segment/hierarchy.py tests/segment/test_hierarchy.py
@@ -1863,15 +1823,10 @@ python -m pytest tests/segment/test_repair.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit repair pass when Git is available**
+- [ ] **Step 5: Commit repair pass**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/segment/repair.py tests/segment/test_repair.py
@@ -2039,15 +1994,10 @@ python -m pytest tests/test_pipeline_cli.py::test_pipeline_returns_segments_and_
 
 Expected: PASS once Task 11 label module exists or this test passes with `labels=False`.
 
-- [ ] **Step 5: Commit pipeline when Git is available**
+- [ ] **Step 5: Commit pipeline**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/pipeline.py tests/test_pipeline_cli.py
@@ -2175,15 +2125,10 @@ python -m pytest tests/test_pipeline_cli.py::test_pipeline_returns_segments_and_
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit labels when Git is available**
+- [ ] **Step 6: Commit labels**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/label/topics.py tests/label/test_topics.py
@@ -2319,15 +2264,10 @@ python -m pytest tests/test_pipeline_cli.py::test_cli_writes_json_with_fake_embe
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit CLI when Git is available**
+- [ ] **Step 5: Commit CLI**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/cli.py tests/test_pipeline_cli.py pyproject.toml
@@ -2457,15 +2397,10 @@ python -m pytest tests/eval/test_metrics.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit metrics when Git is available**
+- [ ] **Step 5: Commit metrics**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add docseg/eval/metrics.py tests/eval/test_metrics.py
@@ -2517,15 +2452,10 @@ rg -n "TB[D]|TO[DO]|FIX[ME]|placehold[e]r|\?\?\?|implement late[r]|add appropria
 
 Expected: no matches.
 
-- [ ] **Step 5: Commit final verification when Git is available**
+- [ ] **Step 5: Commit final verification**
 
 Run:
 
-```powershell
-git rev-parse --is-inside-work-tree
-```
-
-Expected in this checkout: `fatal: not a git repository`. If the command prints `true`, run:
 
 ```powershell
 git add pyproject.toml docseg tests docs
