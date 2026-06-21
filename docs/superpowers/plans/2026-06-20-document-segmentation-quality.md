@@ -1529,7 +1529,7 @@ git commit -m "Add boundary candidate scoring"
 - Create: `docseg/segment/hierarchy.py`
 - Create: `tests/segment/test_hierarchy.py`
 
-- [ ] **Step 1: Write failing hierarchy tests**
+- [x] **Step 1: Write failing hierarchy tests**
 
 Create `tests/segment/test_hierarchy.py` with:
 
@@ -1572,7 +1572,7 @@ def test_heading_boundary_splits_oversized_region() -> None:
     assert diagnostics["num_coarse_regions"] >= 1
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -1690,7 +1690,7 @@ def segment_blocks(
     return spans, diagnostics
 ```
 
-- [ ] **Step 4: Run hierarchy tests**
+- [x] **Step 4: Run hierarchy tests**
 
 Run:
 
@@ -1700,7 +1700,7 @@ python -m pytest tests/segment/test_hierarchy.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit hierarchy implementation**
+- [x] **Step 5: Commit hierarchy implementation**
 
 Run:
 
@@ -1716,7 +1716,7 @@ git commit -m "Add hierarchical segmentation"
 - Create: `docseg/segment/repair.py`
 - Create: `tests/segment/test_repair.py`
 
-- [ ] **Step 1: Write failing repair tests**
+- [x] **Step 1: Write failing repair tests**
 
 Create `tests/segment/test_repair.py` with:
 
@@ -1754,7 +1754,7 @@ def test_repair_keeps_reasonable_spans() -> None:
     assert spans == [(0, 1), (1, 2)]
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -1764,7 +1764,7 @@ python -m pytest tests/segment/test_repair.py -v
 
 Expected: FAIL because `repair.py` does not exist.
 
-- [ ] **Step 3: Implement deterministic repair**
+- [x] **Step 3: Implement deterministic repair**
 
 Create `docseg/segment/repair.py` with:
 
@@ -1813,7 +1813,7 @@ def repair_spans(
     return repaired
 ```
 
-- [ ] **Step 4: Run repair tests**
+- [x] **Step 4: Run repair tests**
 
 Run:
 
@@ -1823,7 +1823,7 @@ python -m pytest tests/segment/test_repair.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit repair pass**
+- [x] **Step 5: Commit repair pass**
 
 Run:
 
