@@ -214,6 +214,69 @@ def test_docx_ingest_preserves_tables_and_list_levels(monkeypatch) -> None:
     assert all(block.heading_path == ["Chapter"] for block in document.blocks)
 
 
+def test_docx_ingest_preserves_interleaved_table_order_and_heading_context(
+    monkeypatch,
+) -> None:
+    class FakeStyle:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    class FakeParagraph:
+        def __init__(self, text: str, style_name: str) -> None:
+            self.text = text
+            self.style = FakeStyle(style_name)
+
+    class FakeCell:
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+    class FakeRow:
+        def __init__(self, values: list[str]) -> None:
+            self.cells = [FakeCell(value) for value in values]
+
+    class FakeTable:
+        def __init__(self, values: list[list[str]]) -> None:
+            self.rows = [FakeRow(row) for row in values]
+
+    first_table = FakeTable([["Section A value"]])
+    second_table = FakeTable([["Section B value"]])
+
+    class FakeDocument:
+        def __init__(self) -> None:
+            self.paragraphs = [
+                FakeParagraph("Section A", "Heading 1"),
+                FakeParagraph("Section B", "Heading 1"),
+            ]
+            self.tables = [first_table, second_table]
+
+        def iter_inner_content(self):
+            yield self.paragraphs[0]
+            yield first_table
+            yield self.paragraphs[1]
+            yield second_table
+
+    fake_docx = types.ModuleType("docx")
+    fake_docx.Document = lambda _path: FakeDocument()
+    monkeypatch.setitem(sys.modules, "docx", fake_docx)
+
+    document = docx.ingest("sample.docx")
+
+    assert [block.text for block in document.blocks] == [
+        "Section A",
+        "Section A value",
+        "Section B",
+        "Section B value",
+    ]
+    assert [block.kind for block in document.blocks] == [
+        "heading",
+        "table",
+        "heading",
+        "table",
+    ]
+    assert document.blocks[1].heading_path == ["Section A"]
+    assert document.blocks[3].heading_path == ["Section B"]
+
+
 def test_pptx_ingest_uses_title_placeholder_and_inherits_heading_path(
     monkeypatch,
 ) -> None:

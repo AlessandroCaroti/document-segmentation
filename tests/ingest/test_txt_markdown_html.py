@@ -82,6 +82,46 @@ def test_html_ingestion_preserves_heading_path(tmp_path: Path) -> None:
     assert document.blocks[3].heading_path == ["Chapter", "Detail"]
 
 
+def test_html_ingestion_preserves_list_table_and_caption_roles(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text(
+        "<h1>Chapter</h1>"
+        "<ul><li>First item.</li></ul>"
+        "<table><caption>Metrics</caption>"
+        "<tr><th>Name</th><th>Value</th></tr>"
+        "<tr><td>Alpha</td><td>1</td></tr>"
+        "</table>",
+        encoding="utf-8",
+    )
+
+    document = dispatch(path)
+
+    assert [block.kind for block in document.blocks] == [
+        "heading",
+        "list",
+        "caption",
+        "table",
+    ]
+    assert document.blocks[1].structural == {
+        "html_tag": "li",
+        "html_ancestors": ["ul"],
+    }
+    assert document.blocks[2].structural == {
+        "html_tag": "caption",
+        "html_ancestors": ["table"],
+    }
+    assert document.blocks[3].text == "Name | Value\nAlpha | 1"
+    assert document.blocks[3].structural == {
+        "html_tag": "table",
+        "html_ancestors": [],
+        "rows": 2,
+        "columns": 2,
+    }
+    assert all(block.heading_path == ["Chapter"] for block in document.blocks[1:])
+
+
 def test_html_ingestion_does_not_duplicate_nested_blocks(tmp_path: Path) -> None:
     path = tmp_path / "sample.html"
     path.write_text("<ul><li><p>Alpha</p></li></ul>", encoding="utf-8")
@@ -116,7 +156,7 @@ def test_html_ingestion_preserves_wrapper_direct_text_around_nested_blocks(
     document = dispatch(path)
 
     assert [block.text for block in document.blocks] == ["Alpha", "Beta", "Gamma"]
-    assert [block.kind for block in document.blocks] == ["paragraph", "paragraph", "paragraph"]
+    assert [block.kind for block in document.blocks] == ["paragraph", "list", "paragraph"]
 
 
 def test_html_ingestion_preserves_plain_text_inside_generic_containers(
@@ -189,16 +229,17 @@ def test_htm_ingestion_uses_html_dispatch(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("html", "expected_text"),
+    ("html", "expected_text", "expected_kind"),
     [
-        ("<p>Alpha <strong>Beta</strong> Gamma</p>", "Alpha Beta Gamma"),
-        ("<li>Alpha <span>Beta</span> Gamma</li>", "Alpha Beta Gamma"),
+        ("<p>Alpha <strong>Beta</strong> Gamma</p>", "Alpha Beta Gamma", "paragraph"),
+        ("<li>Alpha <span>Beta</span> Gamma</li>", "Alpha Beta Gamma", "list"),
     ],
 )
 def test_html_ingestion_preserves_inline_markup_within_block_containers(
     tmp_path: Path,
     html: str,
     expected_text: str,
+    expected_kind: str,
 ) -> None:
     path = tmp_path / "sample.html"
     path.write_text(html, encoding="utf-8")
@@ -206,7 +247,7 @@ def test_html_ingestion_preserves_inline_markup_within_block_containers(
     document = dispatch(path)
 
     assert [block.text for block in document.blocks] == [expected_text]
-    assert [block.kind for block in document.blocks] == ["paragraph"]
+    assert [block.kind for block in document.blocks] == [expected_kind]
 
 
 @pytest.mark.parametrize(
