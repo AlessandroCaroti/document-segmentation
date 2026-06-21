@@ -63,7 +63,7 @@ The current checkout is not a Git repository. Each task includes commit steps fo
 - Create: `docseg/label/__init__.py`
 - Create: `docseg/eval/__init__.py`
 
-- [ ] **Step 1: Create package metadata**
+- [x] **Step 1: Create package metadata**
 
 Create `pyproject.toml` with:
 
@@ -103,7 +103,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 ```
 
-- [ ] **Step 2: Create package marker files**
+- [x] **Step 2: Create package marker files**
 
 Create `docseg/__init__.py` with:
 
@@ -137,7 +137,7 @@ Create `docseg/eval/__init__.py` with:
 """Segmentation evaluation helpers."""
 ```
 
-- [ ] **Step 3: Run import smoke test**
+- [x] **Step 3: Run import smoke test**
 
 Run:
 
@@ -147,7 +147,7 @@ python -c "import docseg; print(docseg.__version__)"
 
 Expected: command exits `0` and prints `0.1.0`.
 
-- [ ] **Step 4: Commit scaffold when Git is available**
+- [x] **Step 4: Commit scaffold when Git is available**
 
 Run:
 
@@ -168,7 +168,7 @@ git commit -m "Add Python package scaffold"
 - Create: `docseg/schema.py`
 - Create: `tests/test_schema.py`
 
-- [ ] **Step 1: Write failing schema tests**
+- [x] **Step 1: Write failing schema tests**
 
 Create `tests/test_schema.py` with:
 
@@ -243,7 +243,7 @@ def test_segmentation_result_serializes_debug_fields() -> None:
     assert payload["diagnostics"] == {"num_segments": 1}
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -253,7 +253,7 @@ python -m pytest tests/test_schema.py -v
 
 Expected: FAIL with `ModuleNotFoundError` or missing dataclass names.
 
-- [ ] **Step 3: Implement schema dataclasses**
+- [x] **Step 3: Implement schema dataclasses**
 
 Create `docseg/schema.py` with:
 
@@ -361,7 +361,7 @@ class SegmentationResult:
         }
 ```
 
-- [ ] **Step 4: Run schema tests**
+- [x] **Step 4: Run schema tests**
 
 Run:
 
@@ -371,7 +371,7 @@ python -m pytest tests/test_schema.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit schema when Git is available**
+- [x] **Step 5: Commit schema when Git is available**
 
 Run:
 
@@ -392,7 +392,7 @@ git commit -m "Add document segmentation schema"
 - Create: `docseg/ingest/common.py`
 - Create: `tests/ingest/test_common.py`
 
-- [ ] **Step 1: Write failing helper tests**
+- [x] **Step 1: Write failing helper tests**
 
 Create `tests/ingest/test_common.py` with:
 
@@ -447,7 +447,7 @@ def test_build_document_from_blocks_assigns_sentence_ids() -> None:
     assert document.sentences[2].block_id == 1
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -457,7 +457,7 @@ python -m pytest tests/ingest/test_common.py -v
 
 Expected: FAIL because `docseg.ingest.common` does not exist.
 
-- [ ] **Step 3: Implement shared ingestion helpers**
+- [x] **Step 3: Implement shared ingestion helpers**
 
 Create `docseg/ingest/common.py` with:
 
@@ -538,7 +538,7 @@ def build_document_from_blocks(
     )
 ```
 
-- [ ] **Step 4: Run helper tests**
+- [x] **Step 4: Run helper tests**
 
 Run:
 
@@ -548,7 +548,7 @@ python -m pytest tests/ingest/test_common.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit ingestion helpers when Git is available**
+- [x] **Step 5: Commit ingestion helpers when Git is available**
 
 Run:
 
@@ -572,7 +572,7 @@ git commit -m "Add shared ingestion helpers"
 - Create: `docseg/ingest/html.py`
 - Create: `tests/ingest/test_txt_markdown_html.py`
 
-- [ ] **Step 1: Write failing lightweight ingestion tests**
+- [x] **Step 1: Write failing lightweight ingestion tests**
 
 Create `tests/ingest/test_txt_markdown_html.py` with:
 
@@ -614,7 +614,7 @@ def test_html_ingestion_preserves_heading_path(tmp_path: Path) -> None:
     assert document.blocks[3].heading_path == ["Chapter", "Detail"]
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -624,7 +624,7 @@ python -m pytest tests/ingest/test_txt_markdown_html.py -v
 
 Expected: FAIL because `dispatch` and ingestion modules are not implemented.
 
-- [ ] **Step 3: Implement TXT ingestion**
+- [x] **Step 3: Implement TXT ingestion**
 
 Create `docseg/ingest/txt.py` with:
 
@@ -649,7 +649,7 @@ def ingest(path: str | Path) -> Document:
     return build_document_from_blocks(str(source), "txt", raw_blocks)
 ```
 
-- [ ] **Step 4: Implement Markdown ingestion**
+- [x] **Step 4: Implement Markdown ingestion**
 
 Create `docseg/ingest/markdown.py` with:
 
@@ -707,7 +707,7 @@ def ingest(path: str | Path) -> Document:
     return build_document_from_blocks(str(source), "md", raw_blocks)
 ```
 
-- [ ] **Step 5: Implement HTML ingestion**
+- [x] **Step 5: Implement HTML ingestion**
 
 Create `docseg/ingest/html.py` with:
 
@@ -762,7 +762,7 @@ def ingest(path: str | Path) -> Document:
     return build_document_from_blocks(str(source), "html", raw_blocks)
 ```
 
-- [ ] **Step 6: Implement format dispatch**
+- [x] **Step 6: Implement format dispatch**
 
 Replace `docseg/ingest/__init__.py` with:
 
@@ -818,7 +818,7 @@ def dispatch(path: str | Path, format_override: str | None = None) -> Document:
     raise ValueError(f"Unsupported format: {format_name}")
 ```
 
-- [ ] **Step 7: Run lightweight ingestion tests**
+- [x] **Step 7: Run lightweight ingestion tests**
 
 Run:
 
@@ -828,7 +828,7 @@ python -m pytest tests/ingest/test_txt_markdown_html.py -v
 
 Expected: PASS.
 
-- [ ] **Step 8: Commit lightweight ingestion when Git is available**
+- [x] **Step 8: Commit lightweight ingestion when Git is available**
 
 Run:
 
@@ -851,7 +851,7 @@ git commit -m "Add text markdown and html ingestion"
 - Create: `docseg/ingest/pptx.py`
 - Create: `tests/ingest/test_office_pdf_ingestion.py`
 
-- [ ] **Step 1: Write tests for dependency-free helper behavior**
+- [x] **Step 1: Write tests for dependency-free helper behavior**
 
 Create `tests/ingest/test_office_pdf_ingestion.py` with:
 
@@ -893,7 +893,7 @@ def test_pptx_raw_blocks_preserve_slide_refs() -> None:
     assert document.blocks[1].kind == "paragraph"
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -903,7 +903,7 @@ python -m pytest tests/ingest/test_office_pdf_ingestion.py -v
 
 Expected: FAIL because the ingestion modules do not exist.
 
-- [ ] **Step 3: Implement PDF ingestion**
+- [x] **Step 3: Implement PDF ingestion**
 
 Create `docseg/ingest/pdf.py` with:
 
@@ -949,7 +949,7 @@ def ingest(path: str | Path) -> Document:
     return raw_pdf_blocks_to_document(str(source), raw_blocks)
 ```
 
-- [ ] **Step 4: Implement DOCX ingestion**
+- [x] **Step 4: Implement DOCX ingestion**
 
 Create `docseg/ingest/docx.py` with:
 
@@ -1012,7 +1012,7 @@ def ingest(path: str | Path) -> Document:
     return build_document_from_blocks(str(source), "docx", raw_blocks)
 ```
 
-- [ ] **Step 5: Implement PPTX ingestion**
+- [x] **Step 5: Implement PPTX ingestion**
 
 Create `docseg/ingest/pptx.py` with:
 
@@ -1057,7 +1057,7 @@ def ingest(path: str | Path) -> Document:
     return raw_slide_blocks_to_document(str(source), raw_blocks)
 ```
 
-- [ ] **Step 6: Run office/PDF helper tests**
+- [x] **Step 6: Run office/PDF helper tests**
 
 Run:
 
@@ -1067,7 +1067,7 @@ python -m pytest tests/ingest/test_office_pdf_ingestion.py -v
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit rich ingestion when Git is available**
+- [x] **Step 7: Commit rich ingestion when Git is available**
 
 Run:
 
@@ -1089,7 +1089,7 @@ git commit -m "Add pdf docx and pptx ingestion"
 - Create: `docseg/segment/embed.py`
 - Create: `tests/segment/test_embed.py`
 
-- [ ] **Step 1: Write failing embedding tests**
+- [x] **Step 1: Write failing embedding tests**
 
 Create `tests/segment/test_embed.py` with:
 
@@ -1131,7 +1131,7 @@ def test_embed_document_blocks_pools_sentence_vectors() -> None:
     assert block_embeddings.shape == (2, 8)
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -1141,7 +1141,7 @@ python -m pytest tests/segment/test_embed.py -v
 
 Expected: FAIL because config and embed modules do not exist.
 
-- [ ] **Step 3: Implement segmentation config**
+- [x] **Step 3: Implement segmentation config**
 
 Create `docseg/segment/config.py` with:
 
@@ -1181,7 +1181,7 @@ class SegmentationConfig:
         return payload
 ```
 
-- [ ] **Step 4: Implement embedders**
+- [x] **Step 4: Implement embedders**
 
 Create `docseg/segment/embed.py` with:
 
@@ -1266,7 +1266,7 @@ def embed_document_blocks(
     return sentence_embeddings, np.vstack(block_vectors).astype(np.float32)
 ```
 
-- [ ] **Step 5: Run embedding tests**
+- [x] **Step 5: Run embedding tests**
 
 Run:
 
@@ -1276,7 +1276,7 @@ python -m pytest tests/segment/test_embed.py -v
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit embedding abstraction when Git is available**
+- [x] **Step 6: Commit embedding abstraction when Git is available**
 
 Run:
 
@@ -1297,7 +1297,7 @@ git commit -m "Add embedding abstraction"
 - Create: `docseg/segment/features.py`
 - Create: `tests/segment/test_features.py`
 
-- [ ] **Step 1: Write failing feature tests**
+- [x] **Step 1: Write failing feature tests**
 
 Create `tests/segment/test_features.py` with:
 
@@ -1339,7 +1339,7 @@ def test_build_candidates_boosts_heading_boundary() -> None:
     assert heading_candidate.score > 0.0
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -1349,7 +1349,7 @@ python -m pytest tests/segment/test_features.py -v
 
 Expected: FAIL because `features.py` does not exist.
 
-- [ ] **Step 3: Implement candidate feature extraction**
+- [x] **Step 3: Implement candidate feature extraction**
 
 Create `docseg/segment/features.py` with:
 
@@ -1533,7 +1533,7 @@ def build_candidates(
     return candidates
 ```
 
-- [ ] **Step 4: Run feature tests**
+- [x] **Step 4: Run feature tests**
 
 Run:
 
@@ -1543,7 +1543,7 @@ python -m pytest tests/segment/test_features.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit feature extraction when Git is available**
+- [x] **Step 5: Commit feature extraction when Git is available**
 
 Run:
 
