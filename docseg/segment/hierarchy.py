@@ -93,8 +93,19 @@ def _split_region(
     list[dict[str, object]],
 ]:
     token_count = _region_tokens(document, start, end)
-    if token_count <= config.target_max_tokens or end - start < 2:
+    if token_count <= config.target_max_tokens:
         return [(start, end)], {}, []
+    if end - start < 2:
+        return [
+            (start, end)
+        ], {}, [
+            {
+                "start": start,
+                "end": end,
+                "token_count": token_count,
+                "reason": "no_internal_boundary",
+            }
+        ]
 
     window = config.fine_window_blocks if fine else config.coarse_window_blocks
     window_blocks = window or _auto_window(end - start, fine=fine)

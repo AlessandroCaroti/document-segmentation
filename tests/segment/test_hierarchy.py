@@ -37,6 +37,32 @@ def test_short_document_returns_single_region() -> None:
     assert diagnostics["num_final_segments"] == 1
 
 
+def test_oversized_single_block_reports_indivisible_region() -> None:
+    document = build_document_from_blocks(
+        "sample.txt",
+        "txt",
+        [{"text": "Alpha text " * 80, "kind": "paragraph"}],
+    )
+    config = SegmentationConfig(
+        target_min_tokens=40, target_max_tokens=120, min_segment_tokens=20
+    )
+
+    spans, diagnostics = segment_blocks(
+        document, np.array([[1.0, 0.0]], dtype=np.float32), config
+    )
+
+    assert spans == [(0, 1)]
+    assert diagnostics["num_final_segments"] == 1
+    assert diagnostics["unsplit_oversized_regions"] == [
+        {
+            "start": 0,
+            "end": 1,
+            "token_count": 184,
+            "reason": "no_internal_boundary",
+        }
+    ]
+
+
 def test_heading_boundary_splits_oversized_region() -> None:
     document = build_document_from_blocks(
         "sample.txt",
@@ -68,6 +94,12 @@ def test_heading_boundary_splits_oversized_region() -> None:
         "semantic_valley",
     ]
     assert diagnostics["unsplit_oversized_regions"] == [
+        {
+            "start": 0,
+            "end": 1,
+            "token_count": 184,
+            "reason": "no_internal_boundary",
+        },
         {
             "start": 1,
             "end": 3,
