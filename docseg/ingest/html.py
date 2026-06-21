@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from bs4 import BeautifulSoup
-from bs4.element import NavigableString, Tag
+from bs4.element import Comment, NavigableString, ProcessingInstruction, Tag
 
 from docseg.ingest.common import build_document_from_blocks, normalize_text
 from docseg.schema import Document
@@ -30,6 +30,8 @@ def _collect_children(
 
     for element in parent.children:
         if isinstance(element, NavigableString):
+            if isinstance(element, (Comment, ProcessingInstruction)):
+                continue
             pending_text.append(str(element))
             continue
 

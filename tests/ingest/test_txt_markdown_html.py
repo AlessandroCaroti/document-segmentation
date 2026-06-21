@@ -4,6 +4,7 @@ import pytest
 
 from docseg.ingest import dispatch
 
+
 def test_txt_ingestion_groups_blank_line_paragraphs(tmp_path: Path) -> None:
     path = tmp_path / "sample.txt"
     path.write_text("Alpha one.\n\nBeta two.", encoding="utf-8")
@@ -124,6 +125,36 @@ def test_html_ingestion_ignores_non_visible_body_tags(tmp_path: Path) -> None:
 
     assert [block.text for block in document.blocks] == ["Body text."]
     assert [block.kind for block in document.blocks] == ["paragraph"]
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        "<html><body><!-- hidden note --><p>Body text.</p></body></html>",
+        "<html><body><?pi hidden note?><p>Body text.</p></body></html>",
+    ],
+)
+def test_html_ingestion_ignores_comments_and_processing_instructions(
+    tmp_path: Path,
+    html: str,
+) -> None:
+    path = tmp_path / "sample.html"
+    path.write_text(html, encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert [block.text for block in document.blocks] == ["Body text."]
+    assert [block.kind for block in document.blocks] == ["paragraph"]
+
+
+def test_htm_ingestion_uses_html_dispatch(tmp_path: Path) -> None:
+    path = tmp_path / "sample.htm"
+    path.write_text("<p>Body text.</p>", encoding="utf-8")
+
+    document = dispatch(path)
+
+    assert document.format == "html"
+    assert [block.text for block in document.blocks] == ["Body text."]
 
 
 @pytest.mark.parametrize(

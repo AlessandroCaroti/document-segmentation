@@ -27,7 +27,7 @@ def dispatch(path: str | Path, format_override: str | None = None) -> Document:
             from docseg.ingest import markdown
 
             return markdown.ingest(source)
-        if format_name == "html":
+        if format_name in {"html", "htm"}:
             from docseg.ingest import html
 
             return html.ingest(source)
