@@ -6,6 +6,7 @@ from typing import Protocol
 
 import numpy as np
 
+from docseg.ingest.common import estimate_tokens
 from docseg.schema import Document
 from docseg.segment.config import SegmentationConfig
 
@@ -63,12 +64,15 @@ class SentenceTransformerEmbedder:
         return np.asarray(embeddings, dtype=np.float32)
 
 
-def _normalized_mean(vectors: np.ndarray) -> np.ndarray:
+def _normalized_mean(vectors: np.ndarray, weights: np.ndarray | None = None) -> np.ndarray:
     if vectors.shape[0] == 0:
         width = vectors.shape[1] if vectors.ndim == 2 else 0
         return np.zeros(width, dtype=np.float32)
 
-    pooled = vectors.mean(axis=0, dtype=np.float32)
+    if weights is None or float(weights.sum()) == 0.0:
+        pooled = vectors.mean(axis=0, dtype=np.float32)
+    else:
+        pooled = np.average(vectors, axis=0, weights=weights).astype(np.float32)
     norm = np.linalg.norm(pooled)
     if norm == 0.0:
         return np.zeros_like(pooled, dtype=np.float32)
@@ -89,10 +93,19 @@ def embed_document_blocks(
             dtype=np.float32,
         )
 
-    block_embeddings = np.vstack(
-        [
-            _normalized_mean(sentence_embeddings[block.sentence_ids])
-            for block in document.blocks
-        ]
-    ).astype(np.float32, copy=False)
+    block_vectors: list[np.ndarray] = []
+    for block in document.blocks:
+        sentence_ids = block.sentence_ids
+        weights = np.asarray(
+            [
+                max(1, estimate_tokens(document.sentences[sentence_id].text))
+                for sentence_id in sentence_ids
+            ],
+            dtype=np.float32,
+        )
+        block_vectors.append(
+            _normalized_mean(sentence_embeddings[sentence_ids], weights=weights)
+        )
+
+    block_embeddings = np.vstack(block_vectors).astype(np.float32, copy=False)
     return sentence_embeddings, block_embeddings

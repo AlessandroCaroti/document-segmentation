@@ -7,6 +7,7 @@ from docseg.ingest.common import build_document_from_blocks, normalize_text
 from docseg.schema import Document
 
 _HEADING_STYLE_RE = re.compile(r"^heading\s+(\d+)$", re.IGNORECASE)
+_LIST_STYLE_RE = re.compile(r"^list\b.*?(?:\s+(\d+))?$", re.IGNORECASE)
 
 
 def style_to_heading_level(style_name: str | None) -> int | None:
@@ -18,6 +19,30 @@ def style_to_heading_level(style_name: str | None) -> int | None:
         return None
 
     return int(match.group(1))
+
+
+def style_to_list_level(style_name: str | None) -> int | None:
+    if not style_name:
+        return None
+
+    match = _LIST_STYLE_RE.match(style_name.strip())
+    if match is None:
+        return None
+
+    raw_level = match.group(1)
+    return int(raw_level) if raw_level is not None else 1
+
+
+def _table_text_and_shape(table: object) -> tuple[str, int, int]:
+    rows = getattr(table, "rows", [])
+    lines: list[str] = []
+    max_columns = 0
+    for row in rows:
+        cells = [normalize_text(getattr(cell, "text", "")) for cell in row.cells]
+        max_columns = max(max_columns, len(cells))
+        if any(cells):
+            lines.append(" | ".join(cells))
+    return "\n".join(lines), len(lines), max_columns
 
 
 def ingest(path: str | Path) -> Document:
@@ -53,13 +78,39 @@ def ingest(path: str | Path) -> Document:
             )
             continue
 
+        list_level = style_to_list_level(style_name)
+        structural = {"style": style_name}
+        kind = "paragraph"
+        if list_level is not None:
+            kind = "list"
+            structural["list_level"] = list_level
+
         raw_blocks.append(
             {
                 "text": text,
-                "kind": "paragraph",
+                "kind": kind,
                 "refs": {},
                 "heading_path": list(heading_stack),
-                "structural": {"style": style_name},
+                "structural": structural,
+            }
+        )
+
+    for table_index, table in enumerate(getattr(document, "tables", [])):
+        text, rows, columns = _table_text_and_shape(table)
+        if not text:
+            continue
+        raw_blocks.append(
+            {
+                "text": text,
+                "kind": "table",
+                "refs": {},
+                "heading_path": list(heading_stack),
+                "structural": {
+                    "table_index": table_index,
+                    "rows": rows,
+                    "columns": columns,
+                },
+                "preserve_line_breaks": True,
             }
         )
 

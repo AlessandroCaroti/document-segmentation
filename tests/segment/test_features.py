@@ -181,6 +181,40 @@ def test_build_candidates_emits_reasons_and_noise_penalty() -> None:
     assert candidate.gap_index == 1
 
 
+def test_semantic_valley_depth_is_normalized_to_unit_range() -> None:
+    document = build_document_from_blocks(
+        path="contrast.txt",
+        format_name="txt",
+        raw_blocks=[
+            {"text": "Alpha one.", "kind": "paragraph"},
+            {"text": "Alpha two.", "kind": "paragraph"},
+            {"text": "Beta one.", "kind": "paragraph"},
+            {"text": "Beta two.", "kind": "paragraph"},
+        ],
+    )
+    block_embeddings = np.array(
+        [
+            [5.0, 0.0],
+            [5.0, 0.0],
+            [0.0, 5.0],
+            [0.0, 5.0],
+        ],
+        dtype=np.float32,
+    )
+
+    candidates = build_candidates(
+        document=document,
+        block_embeddings=block_embeddings,
+        start=0,
+        end=4,
+        window_blocks=1,
+        config=SegmentationConfig(),
+    )
+
+    assert all(0.0 <= candidate.semantic_valley_depth <= 1.0 for candidate in candidates)
+    assert next(candidate for candidate in candidates if candidate.gap_index == 2).semantic_valley_depth == 1.0
+
+
 def test_build_candidates_penalizes_heading_only_left_fragment() -> None:
     document = build_document_from_blocks(
         path="heading-only.md",

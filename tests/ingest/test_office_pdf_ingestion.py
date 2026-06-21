@@ -151,6 +151,69 @@ def test_docx_ingest_preserves_heading_stack_and_style_metadata(monkeypatch) -> 
     }
 
 
+def test_docx_ingest_preserves_tables_and_list_levels(monkeypatch) -> None:
+    class FakeStyle:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    class FakeParagraphFormat:
+        def __init__(self, left_indent=None) -> None:
+            self.left_indent = left_indent
+
+    class FakeParagraph:
+        def __init__(
+            self,
+            text: str,
+            style_name: str,
+            left_indent=None,
+        ) -> None:
+            self.text = text
+            self.style = FakeStyle(style_name)
+            self.paragraph_format = FakeParagraphFormat(left_indent)
+
+    class FakeCell:
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+    class FakeRow:
+        def __init__(self, values: list[str]) -> None:
+            self.cells = [FakeCell(value) for value in values]
+
+    class FakeTable:
+        def __init__(self) -> None:
+            self.rows = [
+                FakeRow(["Name", "Value"]),
+                FakeRow(["Alpha", "1"]),
+            ]
+
+    class FakeDocument:
+        def __init__(self) -> None:
+            self.paragraphs = [
+                FakeParagraph("Chapter", "Heading 1"),
+                FakeParagraph("First item", "List Bullet"),
+                FakeParagraph("Nested item", "List Bullet 2", left_indent=720000),
+            ]
+            self.tables = [FakeTable()]
+
+    fake_docx = types.ModuleType("docx")
+    fake_docx.Document = lambda _path: FakeDocument()
+    monkeypatch.setitem(sys.modules, "docx", fake_docx)
+
+    document = docx.ingest("sample.docx")
+
+    assert [block.kind for block in document.blocks] == [
+        "heading",
+        "list",
+        "list",
+        "table",
+    ]
+    assert document.blocks[1].structural == {"style": "List Bullet", "list_level": 1}
+    assert document.blocks[2].structural == {"style": "List Bullet 2", "list_level": 2}
+    assert document.blocks[3].text == "Name | Value\nAlpha | 1"
+    assert document.blocks[3].structural == {"table_index": 0, "rows": 2, "columns": 2}
+    assert all(block.heading_path == ["Chapter"] for block in document.blocks)
+
+
 def test_pptx_ingest_uses_title_placeholder_and_inherits_heading_path(
     monkeypatch,
 ) -> None:

@@ -1,6 +1,7 @@
 import numpy as np
 
 from docseg.ingest.common import build_document_from_blocks
+from docseg.ingest.common import estimate_tokens
 from docseg.segment.config import SegmentationConfig
 from docseg.segment.embed import FakeHashEmbedder, embed_document_blocks
 
@@ -11,6 +12,14 @@ class ZeroEmbedder:
 
     def encode(self, texts: list[str]) -> np.ndarray:
         return np.zeros((len(texts), self.dim), dtype=np.float32)
+
+
+class FixedEmbedder:
+    def __init__(self, rows: list[list[float]]) -> None:
+        self.rows = np.asarray(rows, dtype=np.float32)
+
+    def encode(self, texts: list[str]) -> np.ndarray:
+        return self.rows[: len(texts)]
 
 
 def test_fake_hash_embedder_is_deterministic_and_normalized() -> None:
@@ -43,10 +52,19 @@ def test_embed_document_blocks_pools_sentence_vectors_per_block() -> None:
 
     assert sentence_embeddings.shape == (3, 8)
     assert block_embeddings.shape == (2, 8)
+    expected_first = np.average(
+        sentence_embeddings[:2],
+        axis=0,
+        weights=[
+            estimate_tokens(document.sentences[0].text),
+            estimate_tokens(document.sentences[1].text),
+        ],
+    )
     np.testing.assert_allclose(
         block_embeddings[0],
-        sentence_embeddings[:2].mean(axis=0)
-        / np.linalg.norm(sentence_embeddings[:2].mean(axis=0)),
+        expected_first / np.linalg.norm(expected_first),
+        rtol=1e-6,
+        atol=1e-7,
     )
     np.testing.assert_allclose(
         block_embeddings[1],
@@ -54,6 +72,36 @@ def test_embed_document_blocks_pools_sentence_vectors_per_block() -> None:
         rtol=1e-6,
         atol=1e-7,
     )
+
+
+def test_embed_document_blocks_weights_sentence_vectors_by_token_count() -> None:
+    document = build_document_from_blocks(
+        path="weighted.txt",
+        format_name="txt",
+        raw_blocks=[
+            {"text": "short. many many many many many many many many words.", "kind": "paragraph"},
+        ],
+    )
+    embedder = FixedEmbedder([[1.0, 0.0], [0.0, 1.0]])
+
+    sentence_embeddings, block_embeddings = embed_document_blocks(
+        document=document,
+        embedder=embedder,
+        config=SegmentationConfig(),
+    )
+
+    expected = np.average(
+        sentence_embeddings,
+        axis=0,
+        weights=[
+            estimate_tokens(document.sentences[0].text),
+            estimate_tokens(document.sentences[1].text),
+        ],
+    )
+    expected = expected / np.linalg.norm(expected)
+
+    np.testing.assert_allclose(block_embeddings[0], expected)
+    assert block_embeddings[0][1] > block_embeddings[0][0]
 
 
 def test_embed_document_blocks_returns_zero_width_block_embeddings_for_empty_document() -> None:

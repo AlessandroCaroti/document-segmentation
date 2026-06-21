@@ -26,6 +26,37 @@ def test_markdown_ingestion_preserves_heading_path(tmp_path: Path) -> None:
     assert document.blocks[3].heading_path == ["Chapter", "Detail"]
 
 
+def test_markdown_ingestion_preserves_code_lists_and_tables(tmp_path: Path) -> None:
+    path = tmp_path / "sample.md"
+    path.write_text(
+        "# Chapter\n\n"
+        "Alpha one.\n\n"
+        "```python\nprint('hello')\n```\n\n"
+        "- first item\n"
+        "- second item\n\n"
+        "| Name | Value |\n"
+        "| --- | --- |\n"
+        "| Alpha | 1 |\n",
+        encoding="utf-8",
+    )
+
+    document = dispatch(path)
+
+    assert [block.kind for block in document.blocks] == [
+        "heading",
+        "paragraph",
+        "code",
+        "list",
+        "list",
+        "table",
+    ]
+    assert document.blocks[2].text == "print('hello')"
+    assert document.blocks[2].structural == {"language": "python"}
+    assert document.blocks[3].text == "first item"
+    assert document.blocks[5].text == "Name | Value\nAlpha | 1"
+    assert all(block.heading_path == ["Chapter"] for block in document.blocks[1:])
+
+
 def test_markdown_ingestion_requires_space_after_hashes(tmp_path: Path) -> None:
     path = tmp_path / "sample.md"
     path.write_text("# Chapter\n\n#not a heading", encoding="utf-8")

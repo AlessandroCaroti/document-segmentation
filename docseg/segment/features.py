@@ -56,9 +56,14 @@ def _window_similarity(
 
 def _local_valley_depth(scores: list[float], position: int, radius: int = 2) -> float:
     valley = scores[position]
+    region = scores[max(0, position - radius) : min(len(scores), position + radius + 1)]
     left_peak = max(scores[max(0, position - radius) : position + 1])
     right_peak = max(scores[position : min(len(scores), position + radius + 1)])
-    return max(0.0, (left_peak - valley) + (right_peak - valley))
+    region_range = max(region) - min(region)
+    if region_range <= 0.0:
+        return 0.0
+    raw_depth = max(0.0, (left_peak - valley) + (right_peak - valley))
+    return min(1.0, raw_depth / (2.0 * region_range))
 
 
 def _coherence_gain(

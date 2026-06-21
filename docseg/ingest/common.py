@@ -14,6 +14,13 @@ def normalize_text(text: str) -> str:
     return _WHITESPACE_RE.sub(" ", text).strip()
 
 
+def normalize_block_text(text: str, *, preserve_line_breaks: bool = False) -> str:
+    if not preserve_line_breaks:
+        return normalize_text(text)
+    lines = [normalize_text(line) for line in text.splitlines()]
+    return "\n".join(line for line in lines if line).strip()
+
+
 def estimate_tokens(text: str) -> int:
     words = re.findall(r"\w+|[^\w\s]", text, flags=re.UNICODE)
     if not words:
@@ -39,7 +46,10 @@ def build_document_from_blocks(
     sentences: list[Sentence] = []
 
     for block_id, raw in enumerate(raw_blocks):
-        text = normalize_text(str(raw.get("text", "")))
+        text = normalize_block_text(
+            str(raw.get("text", "")),
+            preserve_line_breaks=bool(raw.get("preserve_line_breaks", False)),
+        )
         sentence_texts = split_sentences(text) if text else []
         sentence_ids: list[int] = []
         for sentence_text in sentence_texts:
