@@ -24,10 +24,6 @@ def boundary_precision_recall(reference: List[int], predicted: List[int], tolera
     """
     ref = sorted(reference)
     pred = sorted(predicted)
-    if not pred:
-        precision = 1.0 if not ref else 0.0
-    if not ref:
-        recall = 1.0 if not pred else 0.0
 
     matched_refs = set()
     tp = 0
