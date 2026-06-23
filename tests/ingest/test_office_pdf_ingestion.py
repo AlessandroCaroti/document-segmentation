@@ -277,7 +277,7 @@ def test_docx_ingest_preserves_interleaved_table_order_and_heading_context(
     assert document.blocks[3].heading_path == ["Section B"]
 
 
-def test_pptx_ingest_uses_title_placeholder_and_inherits_heading_path(
+def test_pptx_ingest_uses_title_shape_and_inherits_heading_path(
     monkeypatch,
 ) -> None:
     class FakeShape:

@@ -1582,7 +1582,7 @@ python -m pytest tests/segment/test_hierarchy.py -v
 
 Expected: FAIL because `hierarchy.py` does not exist.
 
-- [ ] **Step 3: Implement hierarchical boundary selection**
+- [x] **Step 3: Implement hierarchical boundary selection**
 
 Create `docseg/segment/hierarchy.py` with:
 
@@ -1839,7 +1839,7 @@ git commit -m "Add segment repair pass"
 - Create: `docseg/pipeline.py`
 - Create: `tests/test_pipeline_cli.py`
 
-- [ ] **Step 1: Write failing pipeline test**
+- [x] **Step 1: Write failing pipeline test**
 
 Create `tests/test_pipeline_cli.py` with:
 
@@ -1869,7 +1869,7 @@ def test_pipeline_returns_segments_and_diagnostics(tmp_path: Path) -> None:
     assert payload["segments"][0]["token_count"] > 0
 ```
 
-- [ ] **Step 2: Run pipeline test to verify failure**
+- [x] **Step 2: Run pipeline test to verify failure**
 
 Run:
 
@@ -1879,7 +1879,7 @@ python -m pytest tests/test_pipeline_cli.py::test_pipeline_returns_segments_and_
 
 Expected: FAIL because `pipeline.py` does not exist.
 
-- [ ] **Step 3: Implement pipeline orchestration**
+- [x] **Step 3: Implement pipeline orchestration**
 
 Create `docseg/pipeline.py` with:
 
@@ -1984,7 +1984,7 @@ def run_pipeline(
     )
 ```
 
-- [ ] **Step 4: Run pipeline test**
+- [x] **Step 4: Run pipeline test**
 
 Run:
 
@@ -1994,7 +1994,7 @@ python -m pytest tests/test_pipeline_cli.py::test_pipeline_returns_segments_and_
 
 Expected: PASS once Task 11 label module exists or this test passes with `labels=False`.
 
-- [ ] **Step 5: Commit pipeline**
+- [x] **Step 5: Commit pipeline**
 
 Run:
 
@@ -2010,7 +2010,7 @@ git commit -m "Add segmentation pipeline"
 - Create: `docseg/label/topics.py`
 - Create: `tests/label/test_topics.py`
 
-- [ ] **Step 1: Write failing label tests**
+- [x] **Step 1: Write failing label tests**
 
 Create `tests/label/test_topics.py` with:
 
@@ -2043,7 +2043,7 @@ def test_assign_labels_mutates_segments_with_keyword_label() -> None:
     assert segment.topic_keywords == ["alpha", "beta"]
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -2053,7 +2053,7 @@ python -m pytest tests/label/test_topics.py -v
 
 Expected: FAIL because `topics.py` does not exist.
 
-- [ ] **Step 3: Implement keyword fallback labels**
+- [x] **Step 3: Implement keyword fallback labels**
 
 Create `docseg/label/topics.py` with:
 
@@ -2105,7 +2105,7 @@ def assign_labels(segments: list[Segment]) -> None:
         segment.topic_label = " ".join(keywords[:2]) if keywords else None
 ```
 
-- [ ] **Step 4: Run label tests**
+- [x] **Step 4: Run label tests**
 
 Run:
 
@@ -2115,7 +2115,7 @@ python -m pytest tests/label/test_topics.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Run pipeline test with labels enabled**
+- [x] **Step 5: Run pipeline test with labels enabled**
 
 Run:
 
@@ -2125,7 +2125,7 @@ python -m pytest tests/test_pipeline_cli.py::test_pipeline_returns_segments_and_
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit labels**
+- [x] **Step 6: Commit labels**
 
 Run:
 
@@ -2141,7 +2141,7 @@ git commit -m "Add keyword topic labels"
 - Create: `docseg/cli.py`
 - Modify: `tests/test_pipeline_cli.py`
 
-- [ ] **Step 1: Add failing CLI test**
+- [x] **Step 1: Add failing CLI test**
 
 Append this test to `tests/test_pipeline_cli.py`:
 
@@ -2181,7 +2181,7 @@ def test_cli_writes_json_with_fake_embedder(tmp_path: Path) -> None:
     assert payload["segments"]
 ```
 
-- [ ] **Step 2: Run CLI test to verify failure**
+- [x] **Step 2: Run CLI test to verify failure**
 
 Run:
 
@@ -2191,7 +2191,7 @@ python -m pytest tests/test_pipeline_cli.py::test_cli_writes_json_with_fake_embe
 
 Expected: FAIL because `docseg.cli` does not exist.
 
-- [ ] **Step 3: Implement CLI**
+- [x] **Step 3: Implement CLI**
 
 Create `docseg/cli.py` with:
 
@@ -2254,7 +2254,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 4: Run CLI test**
+- [x] **Step 4: Run CLI test**
 
 Run:
 
@@ -2264,7 +2264,7 @@ python -m pytest tests/test_pipeline_cli.py::test_cli_writes_json_with_fake_embe
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit CLI**
+- [x] **Step 5: Commit CLI**
 
 Run:
 
@@ -2280,7 +2280,7 @@ git commit -m "Add docseg CLI"
 - Create: `docseg/eval/metrics.py`
 - Create: `tests/eval/test_metrics.py`
 
-- [ ] **Step 1: Write failing metric tests**
+- [x] **Step 1: Write failing metric tests**
 
 Create `tests/eval/test_metrics.py` with:
 
@@ -2303,7 +2303,7 @@ def test_pk_and_windiff_are_zero_for_identical_boundaries() -> None:
     assert windiff(reference, predicted, n_units=9, window_size=3) == 0.0
 ```
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run:
 
@@ -2313,7 +2313,7 @@ python -m pytest tests/eval/test_metrics.py -v
 
 Expected: FAIL because `metrics.py` does not exist.
 
-- [ ] **Step 3: Implement metrics**
+- [x] **Step 3: Implement metrics**
 
 Create `docseg/eval/metrics.py` with:
 
@@ -2387,7 +2387,7 @@ def windiff(
     return errors / total if total else 0.0
 ```
 
-- [ ] **Step 4: Run metric tests**
+- [x] **Step 4: Run metric tests**
 
 Run:
 
@@ -2397,7 +2397,7 @@ python -m pytest tests/eval/test_metrics.py -v
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit metrics**
+- [x] **Step 5: Commit metrics**
 
 Run:
 
@@ -2412,7 +2412,7 @@ git commit -m "Add segmentation evaluation metrics"
 **Files:**
 - Modify: `docs/superpowers/specs/2026-06-20-document-segmentation-quality-design.md` only if the implementation reveals a design inconsistency.
 
-- [ ] **Step 1: Run the full test suite**
+- [x] **Step 1: Run the full test suite**
 
 Run:
 
@@ -2422,7 +2422,7 @@ python -m pytest -v
 
 Expected: all tests PASS.
 
-- [ ] **Step 2: Run CLI smoke test**
+- [x] **Step 2: Run CLI smoke test**
 
 Run:
 
@@ -2432,7 +2432,7 @@ python -m docseg.cli docs\document_splitting.md --format md --test-fake-embedder
 
 Expected: command exits `0` and prints JSON with a non-empty `segments` array, a `diagnostics` object, and `config.target_min_tokens` equal to `40`.
 
-- [ ] **Step 3: Check plan/spec drift**
+- [x] **Step 3: Check plan/spec drift**
 
 Run:
 
@@ -2442,7 +2442,7 @@ rg -n "Document -> Block|coarse|fine|repair|diagnostics|target-min-tokens|Pk|Win
 
 Expected: matches in the spec, implementation package, and tests.
 
-- [ ] **Step 4: Run red-flag scan**
+- [x] **Step 4: Run red-flag scan**
 
 Run:
 
@@ -2452,7 +2452,7 @@ rg -n "TB[D]|TO[DO]|FIX[ME]|placehold[e]r|\?\?\?|implement late[r]|add appropria
 
 Expected: no matches.
 
-- [ ] **Step 5: Commit final verification**
+- [x] **Step 5: Commit final verification**
 
 Run:
 
