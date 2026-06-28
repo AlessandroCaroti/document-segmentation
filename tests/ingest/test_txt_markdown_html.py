@@ -15,6 +15,62 @@ def test_txt_ingestion_groups_blank_line_paragraphs(tmp_path: Path) -> None:
     assert [block.text for block in document.blocks] == ["Alpha one.", "Beta two."]
 
 
+def test_txt_ingestion_detects_headings_lists_code_and_line_refs(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "structured.txt"
+    path.write_text(
+        "1. Overview\n"
+        "Intro starts.\n"
+        "Intro continues.\n"
+        "- first point\n"
+        "```python\n"
+        "print('hello')\n"
+        "```\n"
+        "1.1 Details\n"
+        "Detail body.\n",
+        encoding="utf-8",
+    )
+
+    document = dispatch(path)
+
+    assert [block.kind for block in document.blocks] == [
+        "heading",
+        "paragraph",
+        "list",
+        "code",
+        "heading",
+        "paragraph",
+    ]
+    assert [block.text for block in document.blocks] == [
+        "1. Overview",
+        "Intro starts. Intro continues.",
+        "first point",
+        "print('hello')",
+        "1.1 Details",
+        "Detail body.",
+    ]
+    assert [block.heading_path for block in document.blocks] == [
+        ["Overview"],
+        ["Overview"],
+        ["Overview"],
+        ["Overview"],
+        ["Overview", "Details"],
+        ["Overview", "Details"],
+    ]
+    assert document.blocks[0].structural == {
+        "heading_level": 1,
+        "numbered_heading": True,
+    }
+    assert document.blocks[4].structural == {
+        "heading_level": 2,
+        "numbered_heading": True,
+    }
+    assert document.blocks[1].refs == {"line_start": 2, "line_end": 3}
+    assert document.blocks[2].refs == {"line_start": 4, "line_end": 4}
+    assert document.blocks[3].refs == {"line_start": 5, "line_end": 7}
+
+
 def test_markdown_ingestion_preserves_heading_path(tmp_path: Path) -> None:
     path = tmp_path / "sample.md"
     path.write_text("# Chapter\n\nAlpha one.\n\n## Detail\n\nBeta two.", encoding="utf-8")

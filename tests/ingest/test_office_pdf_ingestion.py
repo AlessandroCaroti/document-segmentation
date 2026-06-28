@@ -100,6 +100,93 @@ def test_pdf_ingest_preserves_page_refs_and_bbox_metadata(monkeypatch) -> None:
     ]
 
 
+def test_pdf_ingest_detects_font_size_headings_and_heading_paths(
+    monkeypatch,
+) -> None:
+    class FakeChar:
+        def __init__(self, text: str, size: float) -> None:
+            self._text = text
+            self.size = size
+
+        def get_text(self) -> str:
+            return self._text
+
+    class FakeLine:
+        def __init__(
+            self,
+            text: str,
+            size: float,
+            bbox: tuple[float, float, float, float],
+        ) -> None:
+            self._text = text
+            self.bbox = bbox
+            self._chars = [FakeChar(char, size) for char in text]
+
+        def __iter__(self):
+            return iter(self._chars)
+
+        def get_text(self) -> str:
+            return self._text
+
+    class FakeTextContainer:
+        def __init__(self, lines: list[FakeLine]) -> None:
+            self._lines = lines
+            self.bbox = (0, 0, 100, 100)
+
+        def __iter__(self):
+            return iter(self._lines)
+
+        def get_text(self) -> str:
+            return "\n".join(line.get_text() for line in self._lines)
+
+    fake_high_level = types.ModuleType("pdfminer.high_level")
+    fake_layout = types.ModuleType("pdfminer.layout")
+    fake_layout.LTTextContainer = FakeTextContainer
+    fake_layout.LTChar = FakeChar
+
+    def fake_extract_pages(_path: str):
+        yield [
+            FakeTextContainer(
+                [
+                    FakeLine("Introduction", 20.0, (1, 90, 99, 100)),
+                    FakeLine("Body text continues.", 10.0, (1, 70, 99, 80)),
+                    FakeLine("Methods", 18.0, (1, 50, 99, 60)),
+                    FakeLine("Method body.", 10.0, (1, 30, 99, 40)),
+                ]
+            )
+        ]
+
+    fake_high_level.extract_pages = fake_extract_pages
+    monkeypatch.setitem(sys.modules, "pdfminer", types.ModuleType("pdfminer"))
+    monkeypatch.setitem(sys.modules, "pdfminer.high_level", fake_high_level)
+    monkeypatch.setitem(sys.modules, "pdfminer.layout", fake_layout)
+
+    document = pdf.ingest("sample.pdf")
+
+    assert [block.text for block in document.blocks] == [
+        "Introduction",
+        "Body text continues.",
+        "Methods",
+        "Method body.",
+    ]
+    assert [block.kind for block in document.blocks] == [
+        "heading",
+        "paragraph",
+        "heading",
+        "paragraph",
+    ]
+    assert [block.heading_path for block in document.blocks] == [
+        ["Introduction"],
+        ["Introduction"],
+        ["Methods"],
+        ["Methods"],
+    ]
+    assert document.blocks[0].refs == {"page": 1}
+    assert document.blocks[0].structural["bbox"] == (1.0, 90.0, 99.0, 100.0)
+    assert document.blocks[0].structural["font_size"] == 20.0
+    assert document.blocks[0].structural["heading_threshold"] > 10.0
+
+
 def test_docx_ingest_preserves_heading_stack_and_style_metadata(monkeypatch) -> None:
     class FakeStyle:
         def __init__(self, name: str) -> None:
@@ -335,7 +422,85 @@ def test_pptx_ingest_uses_title_shape_and_inherits_heading_path(
         ["Deck title"],
     ]
     assert [block.structural for block in document.blocks] == [
-        {"shape_index": 1},
-        {"shape_index": 0},
-        {"shape_index": 2},
+        {"shape_index": 1, "is_slide_title": True},
+        {"shape_index": 0, "is_slide_title": False},
+        {"shape_index": 2, "is_slide_title": False},
+    ]
+
+
+def test_pptx_ingest_falls_back_to_title_placeholder(monkeypatch) -> None:
+    class FakePlaceholderFormat:
+        def __init__(self, idx: int) -> None:
+            self.idx = idx
+
+    class FakeShape:
+        def __init__(
+            self,
+            text: str,
+            *,
+            has_text_frame: bool = True,
+            placeholder_idx: int | None = None,
+        ) -> None:
+            self.text = text
+            self.has_text_frame = has_text_frame
+            self.is_placeholder = placeholder_idx is not None
+            self._placeholder_idx = placeholder_idx
+
+        @property
+        def placeholder_format(self) -> FakePlaceholderFormat:
+            if self._placeholder_idx is None:
+                raise ValueError("shape is not a placeholder")
+            return FakePlaceholderFormat(self._placeholder_idx)
+
+    class FakeShapes:
+        def __init__(self, shapes: list[FakeShape]) -> None:
+            self._shapes = shapes
+            self.title = None
+
+        def __iter__(self):
+            return iter(self._shapes)
+
+    class FakeSlide:
+        def __init__(self, shapes: FakeShapes) -> None:
+            self.shapes = shapes
+
+    class FakePresentation:
+        def __init__(self) -> None:
+            self.slides = [
+                FakeSlide(
+                    FakeShapes(
+                        [
+                            FakeShape("Body first"),
+                            FakeShape("Fallback title", placeholder_idx=0),
+                            FakeShape("Subtitle placeholder", placeholder_idx=1),
+                            FakeShape("Body second"),
+                        ]
+                    )
+                )
+            ]
+
+    fake_pptx = types.ModuleType("pptx")
+    fake_pptx.Presentation = lambda _path: FakePresentation()
+    monkeypatch.setitem(sys.modules, "pptx", fake_pptx)
+
+    document = pptx.ingest("slides.pptx")
+
+    assert [block.text for block in document.blocks] == [
+        "Fallback title",
+        "Body first",
+        "Subtitle placeholder",
+        "Body second",
+    ]
+    assert [block.kind for block in document.blocks] == [
+        "heading",
+        "paragraph",
+        "paragraph",
+        "paragraph",
+    ]
+    assert all(block.heading_path == ["Fallback title"] for block in document.blocks)
+    assert [block.structural for block in document.blocks] == [
+        {"shape_index": 1, "is_slide_title": True},
+        {"shape_index": 0, "is_slide_title": False},
+        {"shape_index": 2, "is_slide_title": False},
+        {"shape_index": 3, "is_slide_title": False},
     ]
